@@ -13,6 +13,23 @@
 		<meta name="robots" content="noindex" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 		<script src="config/config.js"></script>
+		<script>
+			// Audio local por http: el motor pide https://127.0.0.1:8080/audio/...
+			(function () {
+				var desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+				if (!desc || !desc.set) return;
+				Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+					configurable: true,
+					get: desc.get,
+					set: function (value) {
+						if (typeof value === 'string' && location.protocol !== 'https:') {
+							value = value.replace(/^https:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//, 'http://$1$2/');
+						}
+						desc.set.call(this, value);
+					},
+				});
+			})();
+		</script>
 		<script>Config.routes.client = location.host;</script>
 		<script>
 			function loadRemoteData(src) {
@@ -33,7 +50,20 @@
 					} else {
 						alert('Unrecognised query string syntax: ' + location.search);
 					}
+				} else {
+					// Sin parametros en la direccion: conectar a NUESTRO servidor
+					// - En local (127.0.0.1 / localhost): servidor en el puerto 8000
+					// - En un dominio (play.berga-mota.es): servidor en ps.berga-mota.es, puerto 443
+					var isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+					var serverHost = isLocal ? location.hostname : location.hostname.replace(/^play\./, 'ps.');
+					var serverPort = isLocal ? 8000 : 443;
+					Config.server = {
+						id: serverHost + ':' + serverPort,
+						host: serverHost,
+						port: serverPort
+					};
 				}
+
 			})();
 		</script>
 		<!--[if lte IE 8]><script>

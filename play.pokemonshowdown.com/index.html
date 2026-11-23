@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8" />
+		<meta id="viewport" name="viewport" content="width=device-width" />
+		<title>Showdown!</title>
+		<link rel="shortcut icon" href="favicon.ico" id="dynamic-favicon" />
+		<link rel="stylesheet" href="style/battle.css" />
+		<link rel="stylesheet" href="style/oldclient.css" />
+		<link rel="stylesheet" href="style/sim-types.css" />
+		<link rel="stylesheet" href="style/utilichart.css" />
+		<link rel="stylesheet" href="style/font-awesome.css" />
+		<meta name="robots" content="noindex" />
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+		<script src="config/config.js"></script>
+		<script>
+			// Audio local por http: el motor pide https://127.0.0.1:8080/audio/...
+			(function () {
+				var desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+				if (!desc || !desc.set) return;
+				Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+					configurable: true,
+					get: desc.get,
+					set: function (value) {
+						if (typeof value === 'string' && location.protocol !== 'https:') {
+							value = value.replace(/^https:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//, 'http://$1$2/');
+						}
+						desc.set.call(this, value);
+					},
+				});
+			})();
+		</script>
+		<script>Config.routes.client = location.host;</script>
+		<script>
+			function loadRemoteData(src) {
+				var scriptEl = document.createElement('script');
+				scriptEl.src = src.replace(/.*\/(data|js)\//g, 'https://play.pokemonshowdown.com/$1/');
+				document.head.appendChild(scriptEl);
+			}
+			Config.testclient = true;
+			(function() {
+				if (location.search !== '') {
+					var m = /\?~~(([^:\/]*)(:[0-9]*)?)/.exec(location.search);
+					if (m) {
+						Config.server = {
+							id: m[1],
+							host: m[2],
+							port: (m[3] && parseInt(m[3].substr(1))) || 8000
+						};
+					} else {
+						alert('Unrecognised query string syntax: ' + location.search);
+					}
+				} else {
+					// Sin parametros en la direccion: conectar a NUESTRO servidor
+					// - En local (127.0.0.1 / localhost): servidor en el puerto 8000
+					// - En un dominio (play.berga-mota.es): servidor en ps.berga-mota.es, puerto 443
+					var isLocal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+					var serverHost = isLocal ? location.hostname : location.hostname.replace(/^play\./, 'ps.');
+					var serverPort = isLocal ? 8000 : 443;
+					Config.server = {
+						id: serverHost + ':' + serverPort,
+						host: serverHost,
+						port: serverPort
+					};
+				}
+
+			})();
+		</script>
+		<!--[if lte IE 8]><script>
+			Config.oldie = true;
+		</script><![endif]-->
+	</head>
+	<body>
+		<div id="header" class="header">
+			<img class="logo" src="pokemonshowdownbeta.png" alt="Pok&eacute;mon Showdown! (beta)" width="146" height="44" /><div class="maintabbarbottom"></div>
+		</div>
+		<div class="ps-room scrollable" id="mainmenu"><div class="mainmenuwrapper">
+			<div class="leftmenu">
+				<div class="activitymenu">
+					<div class="pmbox">
+						<div class="pm-window news-embed">
+							<h3><button class="closebutton" tabindex="-1" aria-label="Close"><i class="fa fa-times-circle"></i></button><button class="minimizebutton" tabindex="-1" aria-label="Minimize"><i class="fa fa-minus-circle"></i></button>Latest News</h3>
+							<div class="pm-log" style="max-height:none">
+								<div class="newsentry"><h4>Test client</h4><p>Welcome to the test client! You can test client changes here!</p><p>&mdash;<strong>Zarel</strong> <small class="date">on Sep 25, 2015</small></p></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="mainmenu">
+					<div id="loading-message" class="mainmessage">Initializing... <noscript>FAILED<br /><br />Pok&eacute;mon Showdown requires JavaScript.</noscript></div>
+				</div>
+			</div>
+			<div class="rightmenu">
+			</div>
+			<div class="mainmenufooter">
+				<div class="bgcredit"></div>
+				<small>
+					<a href="//dex.pokemonshowdown.com/" target="_blank">Pok&eacute;dex</a> | <a href="//replay.pokemonshowdown.com/" target="_blank">Replays</a> | <a href="http://smogon.com/forums/" target="_blank">Forum</a> | <a href="//pokemonshowdown.com/rules" target="_blank">Rules</a> | <a href="//pokemonshowdown.com/credits" target="_blank">Credits</a> | <a href="//pokemonshowdown.com/privacy" target="_blank">Privacy</a>
+				</small>
+			</div>
+		</div></div>
+		<script>
+			document.getElementById('loading-message').innerHTML += ' DONE<br />Loading libraries...';
+		</script>
+		<script nomodule src="/js/lib/ps-polyfill.js"></script>
+		<script src="js/lib/jquery-2.2.4.min.js"></script>
+		<script src="js/lib/jquery-cookie.js"></script>
+		<script src="js/lib/autoresize.jquery.min.js"></script>
+		<script src="js/battle-sound.js"></script>
+		<script src="js/lib/html-css-sanitizer-minified.js"></script>
+		<script src="js/lib/lodash.core.js"></script>
+		<script src="js/lib/backbone.js"></script>
+		<script src="js/lib/d3.v3.min.js"></script>
+
+		<script>
+			document.getElementById('loading-message').innerHTML += ' DONE<br />Loading data...';
+			window.exports = window;
+		</script>
+
+		<!-- fallback for if you've never done a full build -->
+		<script src="js/server/chat-formatter.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="js/battledata.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/text/en.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/pokedex-mini.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/pokedex-mini-bw.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/typechart.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="js/battle.js" onerror="alert('You must build the client with `node build` before using testclient.html')"></script>
+		<script src="js/lib/sockjs-1.4.0-nwjsfix.min.js"></script>
+		<script src="js/lib/color-thief.min.js"></script>
+
+		<script>
+			document.getElementById('loading-message').innerHTML += ' DONE<br />Loading client...';
+		</script>
+
+		<script src="js/oldclient/client.js"></script>
+		<script src="js/oldclient/client-topbar.js"></script>
+		<script src="js/oldclient/client-mainmenu.js"></script>
+		<script src="js/oldclient/client-teambuilder.js"></script>
+		<script src="js/oldclient/client-ladder.js"></script>
+		<script src="js/oldclient/client-chat.js"></script>
+		<script src="js/oldclient/client-chat-tournament.js"></script>
+		<script src="js/battle-tooltips.js"></script>
+		<script src="js/oldclient/client-battle.js"></script>
+		<script src="js/oldclient/client-rooms.js"></script>
+		<script src="js/oldclient/storage.js"></script>
+		<script src="data/graphics.js" onerror="loadRemoteData(this.src)"></script>
+
+		<script src="data/pokedex.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/moves.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/items.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/abilities.js" onerror="loadRemoteData(this.src)"></script>
+
+		<script src="data/search-index.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/teambuilder-tables.js" onerror="loadRemoteData(this.src)"></script>
+		<script src="js/battle-dex-search.js"></script>
+		<script src="js/oldclient/search.js"></script>
+
+		<script src="data/aliases.js" async="async" onerror="loadRemoteData(this.src)"></script>
+		<script src="data/commands.js" async="async" onerror="loadRemoteData(this.src)"></script>
+
+		<script>
+			(function () {
+				if (!window.User || !window.App) return;
+
+				User.prototype.receiveChallstr = function (challstr) {
+					this.challstr = challstr;
+					this.loaded = true;
+					app.topbar.updateUserbar();
+				};
+
+				User.prototype.rename = function (name) {
+					name = name.replace(/[\|,;]+/g, '');
+					for (var i in this.replaceList) name = name.replace(this.replaceList[i], i);
+					for (var j in this.normalizeList) name = name.replace(this.normalizeList[j], j);
+					if (!toUserid(name)) {
+						app.addPopupMessage("Usernames must contain at least one letter.");
+						return;
+					}
+					app.send('/trn ' + name);
+				};
+
+				User.prototype.passwordRename = function (name, password) {
+					app.send('/trn ' + name + ',0,' + password);
+				};
+
+				// El servidor avisa con |nametaken| cuando el nombre necesita contraseña
+				var origAddPopup = App.prototype.addPopup;
+				App.prototype.addPopup = function (type, data) {
+					var self = this;
+					var args = arguments;
+
+					if (window.ProxyPopup && type === ProxyPopup && data && data.uri && data.callback) {
+						try {
+							var target = new URL(data.uri, location.href);
+
+							// Nuestro propio servidor: se resuelve solo
+							if (target.origin === location.origin) {
+								$.ajax({ url: target.href, dataType: 'text' })
+									.done(function (text) { data.callback(text); })
+									.fail(function () { origAddPopup.apply(self, args); });
+								return;
+							}
+
+							// Smogon: devuelve "null" (sin datos); es lo que se pegaría a mano
+							if (/(^|\.)smogon\.com$/.test(target.hostname)) {
+								setTimeout(function () { data.callback('null'); }, 0);
+								return;
+							}
+						} catch (e) {}
+					}
+
+					var err = data && data.error;
+					if (typeof err === 'string') {
+						if (err === 'AUTH_REQUIRED') {
+							return origAddPopup.call(this, LoginPasswordPopup, { username: data.name });
+						}
+						if (err.indexOf('AUTH_WRONG:') === 0) {
+							return origAddPopup.call(this, LoginPasswordPopup, { username: data.name, error: err.slice(11) });
+						}
+					}
+					return origAddPopup.apply(this, arguments);
+				};
+
+				// Teambuilder: no consultar a Smogon los recursos de cada formato
+				if (window.TeambuilderRoom) {
+					TeambuilderRoom.prototype.tryLoadFormatResource = function (format) {
+						if (!(format in this.formatResources)) this.formatResources[format] = true;
+					};
+				}
+			})();
+		</script>
+
+		<script>
+			window.onload = () => {
+				window.app = new App();
+			}
+		</script>
+
+	</body>
+</html>

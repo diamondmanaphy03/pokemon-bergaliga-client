@@ -21,6 +21,18 @@ import { BattleNatures } from './battle-dex-data';
 import { BattleTooltips } from './battle-tooltips';
 import { BattleTextParser, type Args, type KWArgs } from './battle-text-parser';
 
+/**
+ * Música personalizada por formato.
+ * Clave: id del formato (el nombre en minúsculas, sin símbolos ni espacios).
+ * Valor: [archivo dentro de la carpeta audio, inicio del bucle (ms), fin del bucle (ms)].
+ */
+const BGM_BY_FORMAT: { [formatid: string]: [string, number, number][] } = {
+	gen9ndinsigniabattle: [
+		['audio/insignia.mp3', 0, 120000],
+	],
+};
+const BGM_FORMAT_IDS = Object.keys(BGM_BY_FORMAT);
+const BGM_SLOTS = 20; // máximo de pistas por formato
 /*
 
 Most of this file is: CC0 (public domain)
@@ -1619,12 +1631,36 @@ export class BattleScene implements BattleSceneStub {
 		this.preloadImage(Dex.resourcePrefix + 'sprites/ani/substitute.gif');
 		this.preloadImage(Dex.resourcePrefix + 'sprites/ani-back/substitute.gif');
 	}
+	getFormatId(): string {
+		// El nombre del formato
+		const tier = (this.battle as any).tier as string | undefined;
+		if (tier) return toID(tier);
+		// Si no está, el id de la batalla es battle-<formato>-<número>
+		const m = /^battle-([a-z0-9]+)-\d+/.exec(this.battle.id || '');
+		return m ? m[1] : '';
+	}
 	rollBgm() {
-		this.setBgm(1 + this.numericId % 15);
+		const index = BGM_FORMAT_IDS.indexOf(this.getFormatId());
+		if (index >= 0) {
+			const tracks = BGM_BY_FORMAT[BGM_FORMAT_IDS[index]];
+			const track = this.numericId % tracks.length;
+			this.setBgm(-1000 - (index * BGM_SLOTS + track));
+		} else {
+			this.setBgm(1 + this.numericId % 15);
+		}
 	}
 	setBgm(bgmNum: number) {
 		if (this.bgmNum === bgmNum) return;
 		this.bgmNum = bgmNum;
+
+		if (bgmNum <= -1000) {
+			const slot = -1000 - bgmNum;
+			const tracks = BGM_BY_FORMAT[BGM_FORMAT_IDS[Math.floor(slot / BGM_SLOTS)]];
+			const [file, loopStart, loopEnd] = tracks[slot % BGM_SLOTS];
+			this.bgm = BattleSound.loadBgm(file, loopStart, loopEnd, this.bgm);
+			this.updateBgm();
+			return;
+		}
 
 		switch (bgmNum) {
 		case -1:

@@ -1,3 +1,4 @@
+import { Dex } from "./battle-dex";
 import { Config, PS } from "./client-main";
 
 export class BattleBGM {
@@ -116,7 +117,7 @@ export const BattleSound = new class {
 		if (this.soundCache[url]) return this.soundCache[url];
 		try {
 			const sound = document.createElement('audio');
-			sound.src = `https://${Config.routes.client}/${url}`;
+			sound.src = (typeof Dex !== 'undefined' ? Dex.resourcePrefix : `https://${Config.routes.client}/`) + url;
 			sound.volume = this.effectVolume / 100;
 			this.soundCache[url] = sound;
 			return sound;
