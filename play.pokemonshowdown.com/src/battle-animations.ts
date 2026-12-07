@@ -27,8 +27,26 @@ import { BattleTextParser, type Args, type KWArgs } from './battle-text-parser';
  * Valor: [archivo dentro de la carpeta audio, inicio del bucle (ms), fin del bucle (ms)].
  */
 const BGM_BY_FORMAT: { [formatid: string]: [string, number, number][] } = {
-	gen9ndinsigniabattle: [
-		['audio/insignia.mp3', 0, 120000],
+	['gen9ndliderahametronomeforce']: [
+		['audio/metronomemedium.mp3', 0, 100000],
+	],
+	['gen9ndliderahametronomeforceeasy']: [
+		['audio/metronomeeasy.mp3', 0, 97000],
+	],
+	['gen9ndliderahafullmetronome']: [
+		['audio/metronomehard.mp3', 0, 118000],
+	],
+	['gen9ndliderdavokingespvgc']: [
+		['audio/camps.mp3', 0, 137000],
+	],
+	['gen9ndliderbryseislc']: [
+		['audio/bryseis1.mp3', 0, 376000],
+	],
+	['gen9ndlidercacuvgc']: [
+		['audio/cacu.mp3', 0, 299000],
+	],
+	['gen9ndlidercarles']: [
+		['audio/carles.mp3', 0, 219000],
 	],
 };
 const BGM_FORMAT_IDS = Object.keys(BGM_BY_FORMAT);

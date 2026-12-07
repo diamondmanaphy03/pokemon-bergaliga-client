@@ -34,7 +34,7 @@ Config.customcolors = {
 	'zarel': 'aeo'
 };
 /*** Begin automatically generated configuration ***/
-Config.version = "0.11.2 (be8a0e80/02c67685)";
+Config.version = "0.11.2 (ec57cbd1/02c67685)";
 Config.translationCachebuster = "0ce01246";
 
 Config.routes = {
